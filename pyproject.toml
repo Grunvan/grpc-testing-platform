@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grpc-testing-platform"
+version = "0.1.0"
+description = "gRPC microservices and pytest automation platform with PostgreSQL, Kafka, Allure and Locust"
+requires-python = ">=3.11"
+dependencies = [
+    "grpcio>=1.64,<2",
+    "grpcio-tools>=1.64,<2",
+    "grpcio-health-checking>=1.64,<2",
+    "grpcio-reflection>=1.64,<2",
+    "protobuf>=5.27,<6",
+    "sqlalchemy>=2.0,<3",
+    "psycopg[binary]>=3.2,<4",
+    "alembic>=1.13,<2",
+    "confluent-kafka>=2.5,<3",
+    "pydantic>=2.8,<3",
+    "pydantic-settings>=2.4,<3",
+    "structlog>=24.2,<26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-xdist>=3.6,<4",
+    "pytest-cov>=5.0,<7",
+    "pytest-timeout>=2.3,<3",
+    "allure-pytest>=2.13,<3",
+    "faker>=28.0,<38",
+    "locust>=2.31,<3",
+    "ruff>=0.6,<1",
+    "mypy>=1.11,<2",
+    "types-protobuf>=5.27,<6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["grpc_platform*", "platform_tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "smoke: fast sanity checks",
+    "regression: full functional coverage",
+    "contract: protobuf schema lint and backward compatibility",
+    "db: tests verifying PostgreSQL state directly",
+    "kafka: tests producing or consuming Kafka events",
+    "e2e: cross-service end-to-end flows",
+    "slow: concurrency or streaming tests taking longer",
+]
+timeout = 60
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = ["src/grpc_platform/generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+exclude = ["src/grpc_platform/generated"]
+
+[tool.coverage.run]
+source = ["src/grpc_platform", "platform_tests"]
+omit = [
+    "src/grpc_platform/generated/*",
+    "src/grpc_platform/cli.py",
+    "src/grpc_platform/services/*/server.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
