@@ -1,0 +1,120 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: grpc_platform
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d grpc_platform"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  kafka:
+    image: apache/kafka:3.8.1
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,INTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  kafka-init:
+    image: apache/kafka:3.8.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command:
+      - /bin/sh
+      - -c
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic payments.events --partitions 3 --replication-factor 1
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      PLATFORM_DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/grpc_platform
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  accounts:
+    build: .
+    command: ["python", "-m", "grpc_platform.cli", "accounts"]
+    ports:
+      - "50051:50051"
+    environment:
+      PLATFORM_DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/grpc_platform
+      PLATFORM_ACCOUNTS_PORT: "50051"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import grpc; from grpc_health.v1 import health_pb2, health_pb2_grpc; ch=grpc.insecure_channel('localhost:50051'); r=health_pb2_grpc.HealthStub(ch).Check(health_pb2.HealthCheckRequest(), timeout=3); assert r.status == health_pb2.HealthCheckResponse.SERVING"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  payments:
+    build: .
+    command: ["python", "-m", "grpc_platform.cli", "payments"]
+    ports:
+      - "50052:50052"
+    environment:
+      PLATFORM_DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/grpc_platform
+      PLATFORM_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      PLATFORM_KAFKA_PAYMENTS_TOPIC: payments.events
+      PLATFORM_PAYMENTS_PORT: "50052"
+      PLATFORM_STREAM_STEP_DELAY_MS: "80"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import grpc; from grpc_health.v1 import health_pb2, health_pb2_grpc; ch=grpc.insecure_channel('localhost:50052'); r=health_pb2_grpc.HealthStub(ch).Check(health_pb2.HealthCheckRequest(), timeout=3); assert r.status == health_pb2.HealthCheckResponse.SERVING"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  notifications:
+    build: .
+    command: ["python", "-m", "grpc_platform.cli", "notifications"]
+    ports:
+      - "50053:50053"
+    environment:
+      PLATFORM_DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/grpc_platform
+      PLATFORM_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      PLATFORM_KAFKA_PAYMENTS_TOPIC: payments.events
+      PLATFORM_KAFKA_NOTIFICATIONS_GROUP: notifications-service
+      PLATFORM_NOTIFICATIONS_PORT: "50053"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import grpc; from grpc_health.v1 import health_pb2, health_pb2_grpc; ch=grpc.insecure_channel('localhost:50053'); r=health_pb2_grpc.HealthStub(ch).Check(health_pb2.HealthCheckRequest(), timeout=3); assert r.status == health_pb2.HealthCheckResponse.SERVING"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
