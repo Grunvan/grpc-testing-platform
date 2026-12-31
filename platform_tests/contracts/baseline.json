@@ -1,0 +1,621 @@
+{
+  "enums": {
+    "platform.v1.AccountStatus": {
+      "0": "ACCOUNT_STATUS_UNSPECIFIED",
+      "1": "ACCOUNT_STATUS_ACTIVE",
+      "2": "ACCOUNT_STATUS_FROZEN"
+    },
+    "platform.v1.Currency": {
+      "0": "CURRENCY_UNSPECIFIED",
+      "1": "CURRENCY_RUB",
+      "2": "CURRENCY_USD",
+      "3": "CURRENCY_EUR"
+    },
+    "platform.v1.NotificationType": {
+      "0": "NOTIFICATION_TYPE_UNSPECIFIED",
+      "1": "NOTIFICATION_TYPE_PAYMENT_CREATED",
+      "2": "NOTIFICATION_TYPE_PAYMENT_COMPLETED",
+      "3": "NOTIFICATION_TYPE_PAYMENT_FAILED"
+    },
+    "platform.v1.PaymentStatus": {
+      "0": "PAYMENT_STATUS_UNSPECIFIED",
+      "1": "PAYMENT_STATUS_PENDING",
+      "2": "PAYMENT_STATUS_PROCESSING",
+      "3": "PAYMENT_STATUS_COMPLETED",
+      "4": "PAYMENT_STATUS_FAILED",
+      "5": "PAYMENT_STATUS_CANCELLED"
+    }
+  },
+  "messages": {
+    "platform.v1.Account": {
+      "1": {
+        "label": 1,
+        "name": "id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "email",
+        "type": 9,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "full_name",
+        "type": 9,
+        "type_name": ""
+      },
+      "4": {
+        "label": 1,
+        "name": "balance",
+        "type": 11,
+        "type_name": "platform.v1.Money"
+      },
+      "5": {
+        "label": 1,
+        "name": "status",
+        "type": 14,
+        "type_name": "platform.v1.AccountStatus"
+      },
+      "6": {
+        "label": 1,
+        "name": "created_at",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.AdjustBalanceRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "delta_minor_units",
+        "type": 3,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "currency",
+        "type": 14,
+        "type_name": "platform.v1.Currency"
+      }
+    },
+    "platform.v1.AdjustBalanceResponse": {
+      "1": {
+        "label": 1,
+        "name": "account",
+        "type": 11,
+        "type_name": "platform.v1.Account"
+      }
+    },
+    "platform.v1.CancelPaymentRequest": {
+      "1": {
+        "label": 1,
+        "name": "payment_id",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.CancelPaymentResponse": {
+      "1": {
+        "label": 1,
+        "name": "payment",
+        "type": 11,
+        "type_name": "platform.v1.Payment"
+      }
+    },
+    "platform.v1.CreateAccountRequest": {
+      "1": {
+        "label": 1,
+        "name": "email",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "full_name",
+        "type": 9,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "initial_balance",
+        "type": 11,
+        "type_name": "platform.v1.Money"
+      }
+    },
+    "platform.v1.CreateAccountResponse": {
+      "1": {
+        "label": 1,
+        "name": "account",
+        "type": 11,
+        "type_name": "platform.v1.Account"
+      }
+    },
+    "platform.v1.CreatePaymentRequest": {
+      "1": {
+        "label": 1,
+        "name": "from_account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "to_account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "amount",
+        "type": 11,
+        "type_name": "platform.v1.Money"
+      },
+      "4": {
+        "label": 1,
+        "name": "idempotency_key",
+        "type": 9,
+        "type_name": ""
+      },
+      "5": {
+        "label": 1,
+        "name": "description",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.CreatePaymentResponse": {
+      "1": {
+        "label": 1,
+        "name": "payment",
+        "type": 11,
+        "type_name": "platform.v1.Payment"
+      }
+    },
+    "platform.v1.GetAccountRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.GetAccountResponse": {
+      "1": {
+        "label": 1,
+        "name": "account",
+        "type": 11,
+        "type_name": "platform.v1.Account"
+      }
+    },
+    "platform.v1.GetPaymentRequest": {
+      "1": {
+        "label": 1,
+        "name": "payment_id",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.GetPaymentResponse": {
+      "1": {
+        "label": 1,
+        "name": "payment",
+        "type": 11,
+        "type_name": "platform.v1.Payment"
+      }
+    },
+    "platform.v1.GetUnreadCountRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.GetUnreadCountResponse": {
+      "1": {
+        "label": 1,
+        "name": "count",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.ListAccountsRequest": {
+      "1": {
+        "label": 1,
+        "name": "limit",
+        "type": 5,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "offset",
+        "type": 5,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "currency_filter",
+        "type": 14,
+        "type_name": "platform.v1.Currency"
+      }
+    },
+    "platform.v1.ListAccountsResponse": {
+      "1": {
+        "label": 3,
+        "name": "accounts",
+        "type": 11,
+        "type_name": "platform.v1.Account"
+      },
+      "2": {
+        "label": 1,
+        "name": "total",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.ListNotificationsRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "unread_only",
+        "type": 8,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "limit",
+        "type": 5,
+        "type_name": ""
+      },
+      "4": {
+        "label": 1,
+        "name": "offset",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.ListNotificationsResponse": {
+      "1": {
+        "label": 3,
+        "name": "notifications",
+        "type": 11,
+        "type_name": "platform.v1.Notification"
+      },
+      "2": {
+        "label": 1,
+        "name": "total",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.ListPaymentsRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "limit",
+        "type": 5,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "offset",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.ListPaymentsResponse": {
+      "1": {
+        "label": 3,
+        "name": "payments",
+        "type": 11,
+        "type_name": "platform.v1.Payment"
+      },
+      "2": {
+        "label": 1,
+        "name": "total",
+        "type": 5,
+        "type_name": ""
+      }
+    },
+    "platform.v1.MarkAsReadRequest": {
+      "1": {
+        "label": 1,
+        "name": "notification_id",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.MarkAsReadResponse": {
+      "1": {
+        "label": 1,
+        "name": "notification",
+        "type": 11,
+        "type_name": "platform.v1.Notification"
+      }
+    },
+    "platform.v1.Money": {
+      "1": {
+        "label": 1,
+        "name": "minor_units",
+        "type": 3,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "currency",
+        "type": 14,
+        "type_name": "platform.v1.Currency"
+      }
+    },
+    "platform.v1.Notification": {
+      "1": {
+        "label": 1,
+        "name": "id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "event_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "4": {
+        "label": 1,
+        "name": "payment_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "5": {
+        "label": 1,
+        "name": "type",
+        "type": 14,
+        "type_name": "platform.v1.NotificationType"
+      },
+      "6": {
+        "label": 1,
+        "name": "message",
+        "type": 9,
+        "type_name": ""
+      },
+      "7": {
+        "label": 1,
+        "name": "is_read",
+        "type": 8,
+        "type_name": ""
+      },
+      "8": {
+        "label": 1,
+        "name": "created_at",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.Payment": {
+      "1": {
+        "label": 1,
+        "name": "id",
+        "type": 9,
+        "type_name": ""
+      },
+      "10": {
+        "label": 1,
+        "name": "updated_at",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "from_account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "3": {
+        "label": 1,
+        "name": "to_account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "4": {
+        "label": 1,
+        "name": "amount",
+        "type": 11,
+        "type_name": "platform.v1.Money"
+      },
+      "5": {
+        "label": 1,
+        "name": "status",
+        "type": 14,
+        "type_name": "platform.v1.PaymentStatus"
+      },
+      "6": {
+        "label": 1,
+        "name": "idempotency_key",
+        "type": 9,
+        "type_name": ""
+      },
+      "7": {
+        "label": 1,
+        "name": "description",
+        "type": 9,
+        "type_name": ""
+      },
+      "8": {
+        "label": 1,
+        "name": "failure_reason",
+        "type": 9,
+        "type_name": ""
+      },
+      "9": {
+        "label": 1,
+        "name": "created_at",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.PaymentStatusUpdate": {
+      "1": {
+        "label": 1,
+        "name": "payment_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "status",
+        "type": 14,
+        "type_name": "platform.v1.PaymentStatus"
+      },
+      "3": {
+        "label": 1,
+        "name": "updated_at",
+        "type": 9,
+        "type_name": ""
+      },
+      "4": {
+        "label": 1,
+        "name": "note",
+        "type": 9,
+        "type_name": ""
+      }
+    },
+    "platform.v1.UpdateAccountStatusRequest": {
+      "1": {
+        "label": 1,
+        "name": "account_id",
+        "type": 9,
+        "type_name": ""
+      },
+      "2": {
+        "label": 1,
+        "name": "status",
+        "type": 14,
+        "type_name": "platform.v1.AccountStatus"
+      }
+    },
+    "platform.v1.UpdateAccountStatusResponse": {
+      "1": {
+        "label": 1,
+        "name": "account",
+        "type": 11,
+        "type_name": "platform.v1.Account"
+      }
+    },
+    "platform.v1.WatchPaymentStatusRequest": {
+      "1": {
+        "label": 1,
+        "name": "payment_id",
+        "type": 9,
+        "type_name": ""
+      }
+    }
+  },
+  "services": {
+    "platform.v1.AccountsService": {
+      "AdjustBalance": {
+        "client_streaming": false,
+        "input_type": "platform.v1.AdjustBalanceRequest",
+        "output_type": "platform.v1.AdjustBalanceResponse",
+        "server_streaming": false
+      },
+      "CreateAccount": {
+        "client_streaming": false,
+        "input_type": "platform.v1.CreateAccountRequest",
+        "output_type": "platform.v1.CreateAccountResponse",
+        "server_streaming": false
+      },
+      "GetAccount": {
+        "client_streaming": false,
+        "input_type": "platform.v1.GetAccountRequest",
+        "output_type": "platform.v1.GetAccountResponse",
+        "server_streaming": false
+      },
+      "ListAccounts": {
+        "client_streaming": false,
+        "input_type": "platform.v1.ListAccountsRequest",
+        "output_type": "platform.v1.ListAccountsResponse",
+        "server_streaming": false
+      },
+      "UpdateAccountStatus": {
+        "client_streaming": false,
+        "input_type": "platform.v1.UpdateAccountStatusRequest",
+        "output_type": "platform.v1.UpdateAccountStatusResponse",
+        "server_streaming": false
+      }
+    },
+    "platform.v1.NotificationsService": {
+      "GetUnreadCount": {
+        "client_streaming": false,
+        "input_type": "platform.v1.GetUnreadCountRequest",
+        "output_type": "platform.v1.GetUnreadCountResponse",
+        "server_streaming": false
+      },
+      "ListNotifications": {
+        "client_streaming": false,
+        "input_type": "platform.v1.ListNotificationsRequest",
+        "output_type": "platform.v1.ListNotificationsResponse",
+        "server_streaming": false
+      },
+      "MarkAsRead": {
+        "client_streaming": false,
+        "input_type": "platform.v1.MarkAsReadRequest",
+        "output_type": "platform.v1.MarkAsReadResponse",
+        "server_streaming": false
+      }
+    },
+    "platform.v1.PaymentsService": {
+      "CancelPayment": {
+        "client_streaming": false,
+        "input_type": "platform.v1.CancelPaymentRequest",
+        "output_type": "platform.v1.CancelPaymentResponse",
+        "server_streaming": false
+      },
+      "CreatePayment": {
+        "client_streaming": false,
+        "input_type": "platform.v1.CreatePaymentRequest",
+        "output_type": "platform.v1.CreatePaymentResponse",
+        "server_streaming": false
+      },
+      "GetPayment": {
+        "client_streaming": false,
+        "input_type": "platform.v1.GetPaymentRequest",
+        "output_type": "platform.v1.GetPaymentResponse",
+        "server_streaming": false
+      },
+      "ListPayments": {
+        "client_streaming": false,
+        "input_type": "platform.v1.ListPaymentsRequest",
+        "output_type": "platform.v1.ListPaymentsResponse",
+        "server_streaming": false
+      },
+      "WatchPaymentStatus": {
+        "client_streaming": false,
+        "input_type": "platform.v1.WatchPaymentStatusRequest",
+        "output_type": "platform.v1.PaymentStatusUpdate",
+        "server_streaming": true
+      }
+    }
+  }
+}
