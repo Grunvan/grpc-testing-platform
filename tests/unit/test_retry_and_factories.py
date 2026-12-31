@@ -60,9 +60,11 @@ def test_expect_grpc_error_matches_code_and_details() -> None:
 
 @pytest.mark.regression
 def test_expect_grpc_error_fails_on_wrong_status_code() -> None:
-    with pytest.raises(AssertionError, match="Expected gRPC status NOT_FOUND"):
-        with expect_grpc_error(grpc.StatusCode.NOT_FOUND):
-            raise _FakeRpcError(grpc.StatusCode.INTERNAL, "boom")
+    with (
+        pytest.raises(AssertionError, match="Expected gRPC status NOT_FOUND"),
+        expect_grpc_error(grpc.StatusCode.NOT_FOUND),
+    ):
+        raise _FakeRpcError(grpc.StatusCode.INTERNAL, "boom")
 
 
 @pytest.mark.regression

@@ -2,6 +2,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class TestSettings(BaseSettings):
+    __test__ = False
+
     model_config = SettingsConfigDict(env_prefix="TEST_", env_file=".env", extra="ignore")
 
     accounts_addr: str = "localhost:50051"
