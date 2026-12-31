@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package platform.v1;
+
+import "platform/v1/common.proto";
+
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_FROZEN = 2;
+}
+
+message Account {
+  string id = 1;
+  string email = 2;
+  string full_name = 3;
+  Money balance = 4;
+  AccountStatus status = 5;
+  string created_at = 6;
+}
+
+message CreateAccountRequest {
+  string email = 1;
+  string full_name = 2;
+  Money initial_balance = 3;
+}
+
+message CreateAccountResponse {
+  Account account = 1;
+}
+
+message GetAccountRequest {
+  string account_id = 1;
+}
+
+message GetAccountResponse {
+  Account account = 1;
+}
+
+message ListAccountsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  Currency currency_filter = 3;
+}
+
+message ListAccountsResponse {
+  repeated Account accounts = 1;
+  int32 total = 2;
+}
+
+message AdjustBalanceRequest {
+  string account_id = 1;
+  int64 delta_minor_units = 2;
+  Currency currency = 3;
+}
+
+message AdjustBalanceResponse {
+  Account account = 1;
+}
+
+message UpdateAccountStatusRequest {
+  string account_id = 1;
+  AccountStatus status = 2;
+}
+
+message UpdateAccountStatusResponse {
+  Account account = 1;
+}
+
+service AccountsService {
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  rpc AdjustBalance(AdjustBalanceRequest) returns (AdjustBalanceResponse);
+  rpc UpdateAccountStatus(UpdateAccountStatusRequest) returns (UpdateAccountStatusResponse);
+}

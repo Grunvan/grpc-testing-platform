@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package platform.v1;
+
+import "platform/v1/common.proto";
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_PENDING = 1;
+  PAYMENT_STATUS_PROCESSING = 2;
+  PAYMENT_STATUS_COMPLETED = 3;
+  PAYMENT_STATUS_FAILED = 4;
+  PAYMENT_STATUS_CANCELLED = 5;
+}
+
+message Payment {
+  string id = 1;
+  string from_account_id = 2;
+  string to_account_id = 3;
+  Money amount = 4;
+  PaymentStatus status = 5;
+  string idempotency_key = 6;
+  string description = 7;
+  string failure_reason = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message CreatePaymentRequest {
+  string from_account_id = 1;
+  string to_account_id = 2;
+  Money amount = 3;
+  string idempotency_key = 4;
+  string description = 5;
+}
+
+message CreatePaymentResponse {
+  Payment payment = 1;
+}
+
+message GetPaymentRequest {
+  string payment_id = 1;
+}
+
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message ListPaymentsRequest {
+  string account_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListPaymentsResponse {
+  repeated Payment payments = 1;
+  int32 total = 2;
+}
+
+message CancelPaymentRequest {
+  string payment_id = 1;
+}
+
+message CancelPaymentResponse {
+  Payment payment = 1;
+}
+
+message WatchPaymentStatusRequest {
+  string payment_id = 1;
+}
+
+message PaymentStatusUpdate {
+  string payment_id = 1;
+  PaymentStatus status = 2;
+  string updated_at = 3;
+  string note = 4;
+}
+
+service PaymentsService {
+  rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
+  rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+  rpc ListPayments(ListPaymentsRequest) returns (ListPaymentsResponse);
+  rpc CancelPayment(CancelPaymentRequest) returns (CancelPaymentResponse);
+  rpc WatchPaymentStatus(WatchPaymentStatusRequest) returns (stream PaymentStatusUpdate);
+}

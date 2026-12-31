@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package platform.v1;
+
+enum NotificationType {
+  NOTIFICATION_TYPE_UNSPECIFIED = 0;
+  NOTIFICATION_TYPE_PAYMENT_CREATED = 1;
+  NOTIFICATION_TYPE_PAYMENT_COMPLETED = 2;
+  NOTIFICATION_TYPE_PAYMENT_FAILED = 3;
+}
+
+message Notification {
+  string id = 1;
+  string event_id = 2;
+  string account_id = 3;
+  string payment_id = 4;
+  NotificationType type = 5;
+  string message = 6;
+  bool is_read = 7;
+  string created_at = 8;
+}
+
+message ListNotificationsRequest {
+  string account_id = 1;
+  bool unread_only = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
+  int32 total = 2;
+}
+
+message MarkAsReadRequest {
+  string notification_id = 1;
+}
+
+message MarkAsReadResponse {
+  Notification notification = 1;
+}
+
+message GetUnreadCountRequest {
+  string account_id = 1;
+}
+
+message GetUnreadCountResponse {
+  int32 count = 1;
+}
+
+service NotificationsService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc MarkAsRead(MarkAsReadRequest) returns (MarkAsReadResponse);
+  rpc GetUnreadCount(GetUnreadCountRequest) returns (GetUnreadCountResponse);
+}
